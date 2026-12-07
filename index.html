@@ -895,27 +895,125 @@
     </section>
 
     <!-- TABELAS DE REFERÊNCIA DO MÉTODO -->
+   <!-- TABELAS DE REFERÊNCIA DO MÉTODO -->
     <details class="ref-accordion">
       <summary>Consultar Tabelas de Referência do Método NRO (Thiago Moreno)</summary>
       <div class="ref-grid">
+
         <div>
-          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">Faixas de Classificação NRO</h3>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">1. Classificação NRO e Diretrizes</h3>
           <table class="ref-table">
-            <thead><tr><th>Pontuação NRO</th><th>Classificação</th></tr></thead>
+            <thead>
+              <tr>
+                <th>NRO</th>
+                <th>Classificação</th>
+                <th>Síntese / Ação</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td>0 – 1</td><td>Tolerável</td></tr>
-              <tr><td>2 – 5</td><td>Baixo</td></tr>
-              <tr><td>6 – 50</td><td>Médio (atenção!)</td></tr>
-              <tr><td>51 – 100</td><td>Significativo</td></tr>
-              <tr><td>101 – 500</td><td>Muito Alto</td></tr>
-              <tr><td>≥ 501</td><td>Inaceitável</td></tr>
+              <tr>
+                <td>0 – 1</td>
+                <td>Tolerável</td>
+                <td>Risco muito pequeno; aceitável para o desenvolvimento da atividade.</td>
+              </tr>
+              <tr>
+                <td>2 – 5</td>
+                <td>Baixo</td>
+                <td>Ações existentes bastam para o controle nas condições observadas.</td>
+              </tr>
+              <tr>
+                <td>6 – 50</td>
+                <td>Médio (atenção!)</td>
+                <td>Estado de atenção, protocolos/procedimentos padronizados e ação a médio prazo.</td>
+              </tr>
+              <tr>
+                <td>51 – 100</td>
+                <td>Significativo</td>
+                <td>Atenção máxima, protocolos controlados e medidas de segurança a curto prazo.</td>
+              </tr>
+              <tr>
+                <td>101 – 500</td>
+                <td>Muito Alto</td>
+                <td>Medidas de segurança imediatas para continuidade, com controle/monitoria.</td>
+              </tr>
+              <tr>
+                <td>≥ 501</td>
+                <td>Inaceitável</td>
+                <td>Intervenção urgente ou suspensão até eliminação/mitigação e reavaliação.</td>
+              </tr>
             </tbody>
           </table>
         </div>
+
         <div>
-          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">População Exposta (PE)</h3>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">2. Possibilidade ou Chance de Ocorrência (PCO)</h3>
           <table class="ref-table">
-            <thead><tr><th>Pontos</th><th>Nº de Trabalhadores Expostos</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Pontos</th>
+                <th>Classificação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Altamente improvável</td></tr>
+              <tr><td>1,5</td><td>Improvável</td></tr>
+              <tr><td>2</td><td>Possível</td></tr>
+              <tr><td>5</td><td>Alguma Chance</td></tr>
+              <tr><td>8</td><td>Provável</td></tr>
+              <tr><td>10</td><td>Muito Provável</td></tr>
+              <tr><td>15</td><td>Certeza</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">3. Frequência de Exposição (FE)</h3>
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Pontos</th>
+                <th>Frequência / Jornada</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0,5</td><td>Anualmente (atividade sazonal ou programada poucas vezes ao ano)</td></tr>
+              <tr><td>1</td><td>Mensalmente (programada em meses, ex.: mensal ou bimestral)</td></tr>
+              <tr><td>1,5</td><td>Semanalmente (mais de uma vez ao mês ou semanalmente)</td></tr>
+              <tr><td>2,5</td><td>Diariamente (frequência inferior a 1/3 da jornada laboral)</td></tr>
+              <tr><td>4</td><td>Em termos de horas (pelo menos metade da jornada laboral)</td></tr>
+              <tr><td>5</td><td>Continuamente (atividade primária às rotinas do cargo, constante)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">4. Severidade da Possível Lesão (SPL)</h3>
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Pontos</th>
+                <th>Gravidade / Consequência</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Lesão/enfermidade leve (sem prejuízo à capacidade laboral, sem afastamento)</td></tr>
+              <tr><td>6</td><td>Lesão/enfermidade moderada (incapacidade temporária; afastamento &lt; 15 dias)</td></tr>
+              <tr><td>20</td><td>Lesão/enfermidade grave (incapacidade temporária; afastamento &gt; 15 dias)</td></tr>
+              <tr><td>50</td><td>Lesão/enfermidade irreversível (prejuízo permanente à capacidade laboral)</td></tr>
+              <tr><td>150</td><td>Lesão Fatal</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">5. População Exposta (PE)</h3>
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Pontos</th>
+                <th>Nº de Trabalhadores Expostos</th>
+              </tr>
+            </thead>
             <tbody>
               <tr><td>1</td><td>1 a 2 trabalhadores</td></tr>
               <tr><td>2</td><td>3 a 7 trabalhadores</td></tr>
@@ -925,9 +1023,29 @@
             </tbody>
           </table>
         </div>
+
+        <div>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">6. Avaliação Quantitativa (LT / Nível de Ação)</h3>
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Resultado Quantitativo</th>
+                <th>Classificação NRO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Valor muito abaixo do nível de tolerância</td><td>Tolerável</td></tr>
+              <tr><td>Valor próximo ao nível de ação do risco específico</td><td>Baixo</td></tr>
+              <tr><td>Valor igual ao nível de ação do risco específico</td><td>Médio (atenção!)</td></tr>
+              <tr><td>Valor acima do nível de ação do risco específico</td><td>Significativo</td></tr>
+              <tr><td>Valor acima do nível de tolerância</td><td>Muito Alto</td></tr>
+              <tr><td>Valor muito acima do nível de tolerância, ou de efeito indesejado imediato</td><td>Inaceitável</td></tr>
+            </tbody>
+          </table>
+        </div>
+
       </div>
     </details>
-
   </main>
 
   <footer>
