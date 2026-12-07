@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Método NRO & Inventário de Riscos (NR-01) — Thiago Moreno</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d8e0ea;
+      --text: #1e293b;
+      --text-muted: #526071;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent: #0284c7;
+
+      /* Cores dos Níveis de Risco */
+      --risk-toleravel-bg: #e0f2fe;
+      --risk-toleravel-fg: #0369a1;
+      --risk-baixo-bg: #dcfce7;
+      --risk-baixo-fg: #15803d;
+      --risk-medio-bg: #fef9c3;
+      --risk-medio-fg: #a16207;
+      --risk-significativo-bg: #ffedd5;
+      --risk-significativo-fg: #c2410c;
+      --risk-muito-alto-bg: #fee2e2;
+      --risk-muito-alto-fg: #b91c1c;
+      --risk-inaceitavel-bg: #450a0a;
+      --risk-inaceitavel-fg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f2942 0%, #0f4c81 100%);
+      color: #ffffff;
+      padding: 1.75rem 1.25rem;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin-top: 0.3rem;
+    }
+
+    .author-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      text-align: right;
+    }
+
+    .author-badge a {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .author-badge a:hover {
+      text-decoration: underline;
+    }
+
+    /* Seletor de Modo Principal */
+    .mode-switcher {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .mode-switcher-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .mode-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .mode-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: var(--surface-alt);
+    }
+
+    .mode-card.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .mode-card input[type="radio"] {
+      margin-top: 0.25rem;
+      accent-color: var(--primary);
+      transform: scale(1.15);
+    }
+
+    .mode-card strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .mode-card span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Layout Principal */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .author-badge {
+        text-align: left;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      margin-bottom: 1.25rem;
+    }
+
+    .card h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-tag {
+      font-size: 0.75rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    /* Abas Qualitativa vs Quantitativa */
+    .eval-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: #eef2f6;
+      padding: 0.35rem;
+      border-radius: 10px;
+      margin-bottom: 1.1rem;
+    }
+
+    .eval-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 0.6rem 0.75rem;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .eval-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Caixa opcional PE */
+    .pe-box {
+      margin-top: 1rem;
+      padding: 0.95rem;
+      background: var(--surface-alt);
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+
+    /* Painel de Resultado */
+    .result-sticky {
+      position: sticky;
+      top: 1rem;
+    }
+
+    .formula-bar {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #334155;
+      margin-bottom: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .score-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .score-cards.dual {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 500px) {
+      .score-cards.dual {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem;
+      background: var(--surface-alt);
+    }
+
+    .score-box-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .score-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 0.25rem 0 0.45rem;
+      color: var(--text);
+    }
+
+    .risk-pill {
+      display: inline-block;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .risk-toleravel { background: var(--risk-toleravel-bg); color: var(--risk-toleravel-fg); }
+    .risk-baixo { background: var(--risk-baixo-bg); color: var(--risk-baixo-fg); }
+    .risk-medio { background: var(--risk-medio-bg); color: var(--risk-medio-fg); }
+    .risk-significativo { background: var(--risk-significativo-bg); color: var(--risk-significativo-fg); }
+    .risk-muito-alto { background: var(--risk-muito-alto-bg); color: var(--risk-muito-alto-fg); }
+    .risk-inaceitavel { background: var(--risk-inaceitavel-bg); color: var(--risk-inaceitavel-fg); }
+
+    .critical-alert {
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      border-left: 5px solid #dc2626;
+      color: #7f1d1d;
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .critical-alert.visible {
+      display: block;
+    }
+
+    .guidance-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .guidance-box strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 0.65rem 1.05rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    /* Tabela do Inventário */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 980px;
+    }
+
+    th, td {
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    tr.critical-row {
+      background-color: #fff5f5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Acordeão de Referência das Tabelas */
+    details.ref-accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    details.ref-accordion summary {
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .ref-table {
+      min-width: 100%;
+      font-size: 0.8rem;
+    }
+
+    footer {
+      max-width: 1180px;
+      margin: 2rem auto 0;
+      padding: 1.25rem 1rem 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Estilos de Impressão */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .mode-switcher, .main-grid, details.ref-accordion, .no-print { display: none !important; }
+      #inventoryCard { display: block !important; box-shadow: none; border: none; padding: 0; }
+      table { min-width: 100%; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-top">
+      <div>
+        <h1>Calculadora do Método NRO — Nível de Risco Ocupacional</h1>
+        <p>Ferramenta semiquantitativa de graduação de riscos ocupacionais e apoio ao Inventário de Riscos (NR-01 / GRO)</p>
+      </div>
+      <div class="author-badge">
+        Autoria do Método: <strong>Thiago Moreno</strong><br />
+        <a href="https://www.linkedin.com/in/thiagomoreno" target="_blank" rel="noopener noreferrer">linkedin.com/in/thiagomoreno</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Escolha da Finalidade -->
+    <section class="mode-switcher" aria-label="Escolha o objetivo de uso">
+      <div class="mode-switcher-title">1. Como você deseja utilizar a ferramenta agora?</div>
+      <div class="mode-options">
+        <label class="mode-card active" id="cardModeCalc">
+          <input type="radio" name="appMode" value="calc_only" checked />
+          <div>
+            <strong>Somente calcular o Método NRO</strong>
+            <span>Preencha apenas os fatores do método (Qualitativo ou Quantitativo) para simular e classificar o risco rapidamente.</span>
+          </div>
+        </label>
+        <label class="mode-card" id="cardModeInventory">
+          <input type="radio" name="appMode" value="full_inventory" />
+          <div>
+            <strong>Preencher Inventário de Riscos Completo (NR-01)</strong>
+            <span>Habilita identificação de perigos (item 1.5.4.3.1), avaliação NRO, plano de ação (item 1.5.7.3.2) e exportação CSV/PDF.</span>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- COLUNA ESQUERDA: FORMULÁRIOS -->
+      <div>
+
+        <!-- BLOCO NR-01: IDENTIFICAÇÃO DE PERIGOS (1.5.4.3.1) -->
+        <section class="card hidden" id="nr01IdentificationCard">
+          <h2>
+            Identificação de Perigos e Riscos
+            <span class="section-tag">NR-01 • Item 1.5.4.3.1</span>
+          </h2>
+          <p class="card-subtitle">Caracterização do ambiente, processo, fontes geradoras, trabalhadores expostos e controles atuais.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fSetor">Setor / Ambiente de Trabalho *</label>
+              <input type="text" id="fSetor" placeholder="Ex.: Oficina de Manutenção / Caldeiraria" />
+            </div>
+            <div class="form-group">
+              <label for="fCargo">Cargo / Função / GSE *</label>
+              <input type="text" id="fCargo" placeholder="Ex.: Soldador / GSE 04" />
+            </div>
+            <div class="form-group full">
+              <label for="fAtividade">Processo / Atividade Desenvolvida *</label>
+              <input type="text" id="fAtividade" placeholder="Ex.: Soldagem MIG/MAG em estruturas metálicas" />
+            </div>
+            <div class="form-group">
+              <label for="fAgenteTipo">Grupo / Natureza do Risco</label>
+              <select id="fAgenteTipo">
+                <option value="Físico">Físico</option>
+                <option value="Químico">Químico</option>
+                <option value="Biológico">Biológico</option>
+                <option value="Ergonômico">Ergonômico</option>
+                <option value="Acidente / Mecânico">Acidente / Mecânico</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fPerigo">Perigo ou Fator de Risco *</label>
+              <input type="text" id="fPerigo" placeholder="Ex.: Fumos metálicos / Ruído contínuo" />
+            </div>
+            <div class="form-group full">
+              <label for="fFonte">Fontes e Circunstâncias da Exposição (1.5.4.3.1 "b")</label>
+              <input type="text" id="fFonte" placeholder="Ex.: Arco elétrico durante união de chapas de aço carbono sem exaustão localizada" />
+            </div>
+            <div class="form-group full">
+              <label for="fLesoes">Possíveis Lesões ou Agravos à Saúde (1.5.4.3.1 "a")</label>
+              <input type="text" id="fLesoes" placeholder="Ex.: Intoxicação respiratória, febre dos fumos metálicos, PAIR" />
+            </div>
+            <div class="form-group full">
+              <label for="fControlesExistentes">Medidas de Prevenção Existentes</label>
+              <textarea id="fControlesExistentes" placeholder="Ex.: Uso de máscara PFF2 com válvula, avental de raspa e procedimento operacional padrão"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCO MÉTODO NRO: AVALIAÇÃO -->
+        <section class="card">
+          <h2>
+            Parâmetros de Cálculo — Método NRO
+            <span class="section-tag">NRO = PCO × FE × SPL</span>
+          </h2>
+          <p class="card-subtitle">Selecione a técnica de avaliação (Qualitativa ou Quantitativa) conforme a natureza do agente avaliado.</p>
+
+          <div class="eval-tabs" role="tablist">
+            <button type="button" class="eval-tab active" id="tabQuali" role="tab" aria-selected="true">
+              Avaliação Qualitativa
+            </button>
+            <button type="button" class="eval-tab" id="tabQuanti" role="tab" aria-selected="false">
+              Avaliação Quantitativa (LT / NA)
+            </button>
+          </div>
+
+          <!-- MODO QUALITATIVO -->
+          <div id="qualiFields" class="form-grid">
+            <div class="form-group full">
+              <label for="pcoSelect">Possibilidade ou Chance de Ocorrência (PCO)</label>
+              <select id="pcoSelect">
+                <option value="1">1 — Altamente improvável</option>
+                <option value="1.5">1,5 — Improvável</option>
+                <option value="2" selected>2 — Possível</option>
+                <option value="5">5 — Alguma Chance</option>
+                <option value="8">8 — Provável</option>
+                <option value="10">10 — Muito Provável</option>
+                <option value="15">15 — Certeza</option>
+              </select>
+              <span class="hint">Considere históricos de acidentes/incidentes, recomendações de fabricantes e percepção dos trabalhadores.</span>
+            </div>
+
+            <div class="form-group full">
+              <label for="feSelect">Frequência de Exposição (FE)</label>
+              <select id="feSelect">
+                <option value="0.5">0,5 — Anualmente (atividade sazonal ou programada poucas vezes ao ano)</option>
+                <option value="1">1 — Mensalmente (programada em termos de meses, ex.: mensal/bimestral)</option>
+                <option value="1.5">1,5 — Semanalmente (mais de uma vez ao mês ou semanalmente)</option>
+                <option value="2.5" selected>2,5 — Diariamente (frequência inferior a 1/3 da jornada laboral)</option>
+                <option value="4">4 — Em termos de horas (realizada em pelo menos metade da jornada laboral)</option>
+                <option value="5">5 — Continuamente (atividade primária às rotinas do cargo, constante)</option>
+              </select>
+              <span class="hint">Observe ciclos completos de trabalho ao longo da jornada base (8h), semanal (40h) ou mensal (220h).</span>
+            </div>
+
+            <div class="form-group full">
+              <label for="splSelect">Severidade da Possível Lesão ou Agravo (SPL)</label>
+              <select id="splSelect">
+                <option value="1">1 — Lesão/enfermidade leve (sem prejuízo à capacidade laboral, sem afastamento)</option>
+                <option value="6" selected>6 — Lesão/enfermidade moderada (incapacidade temporária, afastamento &lt; 15 dias)</option>
+                <option value="20">20 — Lesão/enfermidade grave (incapacidade temporária, afastamento &gt; 15 dias)</option>
+                <option value="50">50 — Lesão/enfermidade irreversível (prejuízo permanente à capacidade laboral)</option>
+                <option value="150">150 — Lesão Fatal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- MODO QUANTITATIVO -->
+          <div id="quantiFields" class="form-grid hidden">
+            <div class="form-group full">
+              <label for="quantiSelect">Resultado da Avaliação Quantitativa (comparado ao Nível de Ação e Limite de Tolerância)</label>
+              <select id="quantiSelect">
+                <option value="toleravel" data-ref="1">Valor muito abaixo do nível de tolerância → Tolerável</option>
+                <option value="baixo" data-ref="5">Valor próximo ao nível de ação do risco específico → Baixo</option>
+                <option value="medio" data-ref="50" selected>Valor igual ao nível de ação do risco específico → Médio (atenção!)</option>
+                <option value="significativo" data-ref="100">Valor acima do nível de ação do risco específico → Significativo</option>
+                <option value="muito-alto" data-ref="500">Valor acima do nível de tolerância → Muito Alto</option>
+                <option value="inaceitavel" data-ref="600">Valor muito acima do nível de tolerância, ou de efeito indesejado imediato → Inaceitável</option>
+              </select>
+              <span class="hint">Como os Limites de Tolerância já ponderam intensidade e tempo de exposição, o resultado transporta-se diretamente para a classificação NRO.</span>
+            </div>
+            <div class="form-group full">
+              <label for="quantiObs">Medição / Agente / Limite de Referência (opcional)</label>
+              <input type="text" id="quantiObs" placeholder="Ex.: Ruído 83,5 dB(A) — NA: 80 dB(A) / LT: 85 dB(A) (NR-15 Anexo 1)" />
+            </div>
+          </div>
+
+          <!-- POPULAÇÃO EXPOSTA (OPCIONAL EM AMBOS OS CENÁRIOS) -->
+          <div class="pe-box">
+            <label class="checkbox-row">
+              <input type="checkbox" id="usePeCheck" />
+              Incluir População Exposta (PE) no cálculo (NRO Gerencial)
+            </label>
+            <div id="peFieldWrapper" class="form-group hidden" style="margin-top: 0.75rem;">
+              <label for="peSelect">Número de Trabalhadores Expostos ao Risco Ocupacional (PE)</label>
+              <select id="peSelect">
+                <option value="1">1 ponto — de 1 a 2 trabalhadores</option>
+                <option value="2">2 pontos — de 3 a 7 trabalhadores</option>
+                <option value="4">4 pontos — de 8 a 15 trabalhadores</option>
+                <option value="8">8 pontos — de 16 a 20 trabalhadores</option>
+                <option value="12">12 pontos — &gt; 20 (mais de 20 trabalhadores)</option>
+              </select>
+              <span class="hint">Quando ativado, o sistema exibe tanto o <strong>NRO Individual</strong> (foco no trabalhador) quanto o <strong>NRO Gerencial</strong> (NRO Individual × PE para priorização no PGR).</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCO NR-01: PLANO DE AÇÃO E CONTROLE (1.5.7.3.2) -->
+        <section class="card hidden" id="nr01PlanCard">
+          <h2>
+            Plano de Ação e Critérios de Acompanhamento
+            <span class="section-tag">NR-01 • Item 1.5.7.3.2</span>
+          </h2>
+          <p class="card-subtitle">Definição de medidas preventivas propostas, cronograma e responsáveis conforme o nível de risco apurado.</p>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="fMedidasPropostas">Medidas de Prevenção Propostas / Controle</label>
+              <textarea id="fMedidasPropostas" placeholder="Ex.: Instalação de sistema de exaustão localizada (EPC), enclausuramento da fonte e revisão do procedimento"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="fResponsavel">Responsável pela Implementação</label>
+              <input type="text" id="fResponsavel" placeholder="Ex.: Eng. Manutenção / Coord. Produção" />
+            </div>
+            <div class="form-group">
+              <label for="fPrazo">Prazo / Cronograma</label>
+              <input type="date" id="fPrazo" />
+            </div>
+            <div class="form-group">
+              <label for="fStatus">Status da Ação</label>
+              <select id="fStatus">
+                <option value="Planejada">Planejada</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluída">Concluída</option>
+                <option value="Imediata / Urgente">Imediata / Urgente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fAcompanhamento">Forma de Acompanhamento / Evidência</label>
+              <input type="text" id="fAcompanhamento" placeholder="Ex.: Inspeção mensal, medição ambiental, checklist" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA DIREITA: RESULTADO EM TEMPO REAL -->
+      <aside class="result-sticky">
+        <section class="card" aria-live="polite">
+          <h2>Resultado da Avaliação NRO</h2>
+          <p class="card-subtitle">Atualizado automaticamente conforme os parâmetros selecionados.</p>
+
+          <div class="formula-bar" id="formulaDisplay">
+            NRO Individual = 2 × 2,5 × 6 = 30
+          </div>
+
+          <div class="score-cards" id="scoreCardsContainer">
+            <div class="score-box">
+              <div class="score-box-label">NRO Individual (Sem PE)</div>
+              <div class="score-value" id="indivScoreValue">30</div>
+              <span class="risk-pill risk-medio" id="indivRiskBadge">Médio (atenção!)</span>
+            </div>
+
+            <div class="score-box hidden" id="gerencialScoreBox">
+              <div class="score-box-label">NRO Gerencial (Com PE)</div>
+              <div class="score-value" id="gerencialScoreValue">30</div>
+              <span class="risk-pill risk-medio" id="gerencialRiskBadge">Médio (atenção!)</span>
+            </div>
+          </div>
+
+          <div class="critical-alert" id="criticalAlertBox">
+            <strong>Destaque de Risco Crítico (Regra do Método):</strong> O NRO Individual atingiu nível <em>Muito Alto</em> ou <em>Inaceitável</em>. Esta classificação deve ser destacada e priorizada no inventário independentemente da quantidade de trabalhadores expostos (PE).
+          </div>
+
+          <div class="guidance-box" id="guidanceText">
+            <strong>Diretriz de Ação (Médio — atenção!):</strong>
+            Apresenta nível de risco potencial para gerar eventos indesejados, devendo a atividade e/ou situação estar em estado de atenção durante sua execução, dentro de parâmetros padronizados e com adoção de medidas de segurança a médio prazo.
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary hidden" id="btnAddInventory">
+              + Adicionar ao Inventário de Riscos
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnCopySummary">
+              Copiar Resumo Técnico
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- INVENTÁRIO DE RISCOS GERADO (MODO COMPLETO) -->
+    <section class="card hidden" id="inventoryCard">
+      <h2>
+        Inventário de Riscos Ocupacionais (NR-01 • GRO)
+        <span class="section-tag" id="inventoryCountBadge">0 riscos registrados</span>
+      </h2>
+      <p class="card-subtitle">Consolidação dos perigos, avaliações NRO (Individual e Gerencial) e plano de ação conforme itens 1.5.4.3.1 e 1.5.7.3.2 da NR-01.</p>
+
+      <div class="btn-row no-print" style="margin-top: 0; margin-bottom: 0.75rem;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnExportCsv">Exportar CSV (Excel)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Exportar JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir / Salvar PDF</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearInventory">Limpar Inventário</button>
+      </div>
+
+      <div id="inventoryEmpty" class="empty-state">
+        Nenhum risco adicionado ao inventário ainda. Preencha os campos acima e clique em <strong>“+ Adicionar ao Inventário de Riscos”</strong>.
+      </div>
+
+      <div class="table-wrapper hidden" id="inventoryTableWrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Setor / Cargo (GSE)</th>
+              <th>Atividade / Perigo / Fonte</th>
+              <th>Possíveis Agravos & Controles Atuais</th>
+              <th>Técnica / Parâmetros</th>
+              <th>NRO Individual</th>
+              <th>NRO Gerencial (PE)</th>
+              <th>Plano de Ação (Medidas / Prazo / Resp.)</th>
+              <th class="no-print">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TABELAS DE REFERÊNCIA DO MÉTODO -->
+    <details class="ref-accordion">
+      <summary>Consultar Tabelas de Referência do Método NRO (Thiago Moreno)</summary>
+      <div class="ref-grid">
+        <div>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">Faixas de Classificação NRO</h3>
+          <table class="ref-table">
+            <thead><tr><th>Pontuação NRO</th><th>Classificação</th></tr></thead>
+            <tbody>
+              <tr><td>0 – 1</td><td>Tolerável</td></tr>
+              <tr><td>2 – 5</td><td>Baixo</td></tr>
+              <tr><td>6 – 50</td><td>Médio (atenção!)</td></tr>
+              <tr><td>51 – 100</td><td>Significativo</td></tr>
+              <tr><td>101 – 500</td><td>Muito Alto</td></tr>
+              <tr><td>≥ 501</td><td>Inaceitável</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary);">População Exposta (PE)</h3>
+          <table class="ref-table">
+            <thead><tr><th>Pontos</th><th>Nº de Trabalhadores Expostos</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>1 a 2 trabalhadores</td></tr>
+              <tr><td>2</td><td>3 a 7 trabalhadores</td></tr>
+              <tr><td>4</td><td>8 a 15 trabalhadores</td></tr>
+              <tr><td>8</td><td>16 a 20 trabalhadores</td></tr>
+              <tr><td>12</td><td>&gt; 20 (mais de 20 trabalhadores)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+  </main>
+
+  <footer>
+    <strong>Método NRO (Nível de Risco Ocupacional)</strong> — Autoria de <strong>Thiago Moreno</strong> (<a href="https://www.linkedin.com/in/thiagomoreno" target="_blank" rel="noopener noreferrer">linkedin.com/in/thiagomoreno</a>).<br />
+    Ferramenta didática e técnica desenvolvida para apoio ao Gerenciamento de Riscos Ocupacionais (NR-01).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DEFINIÇÕES E REGRAS DO MÉTODO NRO (THIAGO MORENO)
+    // =========================================================================
+    const RISK_LEVELS = [
+      {
+        id: "toleravel",
+        label: "Tolerável",
+        cssClass: "risk-toleravel",
+        description: "Apresenta nível de risco muito pequeno, aceitável para o desenvolvimento da atividade laboral; que não tenha potencial de causar danos à saúde ou lesão corporal."
+      },
+      {
+        id: "baixo",
+        label: "Baixo",
+        cssClass: "risk-baixo",
+        description: "Apresenta nível de risco baixo para segurança e saúde do trabalhador, cujas ações existentes bastam para seu controle; sem a necessidade de atenção adicional, quando cumpridas as condições observadas durante a avaliação."
+      },
+      {
+        id: "medio",
+        label: "Médio (atenção!)",
+        cssClass: "risk-medio",
+        description: "Apresenta nível de risco potencial para gerar eventos indesejados, devendo a atividade e/ou situação estar em estado de atenção durante sua execução, que deve ser realizada dentro de parâmetros (protocolos, procedimentos padronizados), com adoção de medidas de segurança. Esta ação deve ser cumprida até o médio prazo."
+      },
+      {
+        id: "significativo",
+        label: "Significativo",
+        cssClass: "risk-significativo",
+        description: "Apresenta nível de risco elevado/significativo que necessita de medidas de segurança a curto prazo, garantindo que a atividade seja realizada dentro de protocolos e procedimentos padronizados em estado de atenção máxima."
+      },
+      {
+        id: "muito-alto",
+        label: "Muito Alto",
+        cssClass: "risk-muito-alto",
+        description: "Apresenta nível de risco onde medidas de segurança imediatas devem ser tomadas para continuidade da atividade laboral, com parâmetros controlados, checklist de realização e monitoria constante."
+      },
+      {
+        id: "inaceitavel",
+        label: "Inaceitável",
+        cssClass: "risk-inaceitavel",
+        description: "Nível de risco muito alto, devendo ser reavaliado após adoção urgente de medida de segurança que atenue o risco, ou ser suspensa a atividade até sua eliminação, mitigação e controle eficaz, reduzindo o NRO."
+      }
+    ];
+
+    /**
+     * Classifica uma pontuação numérica NRO conforme as faixas do método:
+     * 0 – 1: Tolerável | 2 – 5: Baixo | 6 – 50: Médio | 51 – 100: Significativo | 101 – 500: Muito Alto | >= 501: Inaceitável
+     * (Inclui transição contínua para resultados decimais como 1,5 ou 5,5 sem deixar lacunas)
+     */
+    function classifyNroScore(score) {
+      if (score <= 1.5) return RISK_LEVELS[0];      // Tolerável (0 – 1)
+      if (score <= 5.5) return RISK_LEVELS[1];      // Baixo (2 – 5)
+      if (score <= 50.5) return RISK_LEVELS[2];     // Médio (6 – 50)
+      if (score <= 100.5) return RISK_LEVELS[3];    // Significativo (51 – 100)
+      if (score <= 500.5) return RISK_LEVELS[4];    // Muito Alto (101 – 500)
+      return RISK_LEVELS[5];                        // Inaceitável (>= 501)
+    }
+
+    function getLevelById(id) {
+      return RISK_LEVELS.find(r => r.id === id) || RISK_LEVELS[0];
+    }
+
+    function formatNum(num) {
+      return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(".", ",");
+    }
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let appMode = "calc_only";       // "calc_only" | "full_inventory"
+    let evalType = "qualitativa";    // "qualitativa" | "quantitativa"
+    let inventory = [];
+
+    const STORAGE_KEY = "nro_thiago_moreno_inventory_v1";
+
+    // =========================================================================
+    // ELEMENTOS DO DOM
+    // =========================================================================
+    const modeRadios = document.querySelectorAll('input[name="appMode"]');
+    const cardModeCalc = document.getElementById("cardModeCalc");
+    const cardModeInventory = document.getElementById("cardModeInventory");
+
+    const nr01IdentificationCard = document.getElementById("nr01IdentificationCard");
+    const nr01PlanCard = document.getElementById("nr01PlanCard");
+    const inventoryCard = document.getElementById("inventoryCard");
+    const btnAddInventory = document.getElementById("btnAddInventory");
+
+    const tabQuali = document.getElementById("tabQuali");
+    const tabQuanti = document.getElementById("tabQuanti");
+    const qualiFields = document.getElementById("qualiFields");
+    const quantiFields = document.getElementById("quantiFields");
+
+    const pcoSelect = document.getElementById("pcoSelect");
+    const feSelect = document.getElementById("feSelect");
+    const splSelect = document.getElementById("splSelect");
+    const quantiSelect = document.getElementById("quantiSelect");
+    const quantiObs = document.getElementById("quantiObs");
+
+    const usePeCheck = document.getElementById("usePeCheck");
+    const peFieldWrapper = document.getElementById("peFieldWrapper");
+    const peSelect = document.getElementById("peSelect");
+
+    const formulaDisplay = document.getElementById("formulaDisplay");
+    const scoreCardsContainer = document.getElementById("scoreCardsContainer");
+    const indivScoreValue = document.getElementById("indivScoreValue");
+    const indivRiskBadge = document.getElementById("indivRiskBadge");
+    const gerencialScoreBox = document.getElementById("gerencialScoreBox");
+    const gerencialScoreValue = document.getElementById("gerencialScoreValue");
+    const gerencialRiskBadge = document.getElementById("gerencialRiskBadge");
+    const criticalAlertBox = document.getElementById("criticalAlertBox");
+    const guidanceText = document.getElementById("guidanceText");
+
+    // =========================================================================
+    // ALTERNÂNCIA DE MODO (SOMENTE CÁLCULO VS INVENTÁRIO COMPLETO)
+    // =========================================================================
+    modeRadios.forEach(radio => {
+      radio.addEventListener("change", (e) => {
+        appMode = e.target.value;
+        const isFull = appMode === "full_inventory";
+
+        cardModeCalc.classList.toggle("active", !isFull);
+        cardModeInventory.classList.toggle("active", isFull);
+
+        nr01IdentificationCard.classList.toggle("hidden", !isFull);
+        nr01PlanCard.classList.toggle("hidden", !isFull);
+        inventoryCard.classList.toggle("hidden", !isFull);
+        btnAddInventory.classList.toggle("hidden", !isFull);
+      });
+    });
+
+    // =========================================================================
+    // ALTERNÂNCIA QUALITATIVA VS QUANTITATIVA
+    // =========================================================================
+    tabQuali.addEventListener("click", () => {
+      evalType = "qualitativa";
+      tabQuali.classList.add("active");
+      tabQuali.setAttribute("aria-selected", "true");
+      tabQuanti.classList.remove("active");
+      tabQuanti.setAttribute("aria-selected", "false");
+      qualiFields.classList.remove("hidden");
+      quantiFields.classList.add("hidden");
+      recalculate();
+    });
+
+    tabQuanti.addEventListener("click", () => {
+      evalType = "quantitativa";
+      tabQuanti.classList.add("active");
+      tabQuanti.setAttribute("aria-selected", "true");
+      tabQuali.classList.remove("active");
+      tabQuali.setAttribute("aria-selected", "false");
+      quantiFields.classList.remove("hidden");
+      qualiFields.classList.add("hidden");
+      recalculate();
+    });
+
+    // =========================================================================
+    // CONTROLE DO PE OPCIONAL E RECÁLCULO
+    // =========================================================================
+    usePeCheck.addEventListener("change", () => {
+      peFieldWrapper.classList.toggle("hidden", !usePeCheck.checked);
+      recalculate();
+    });
+
+    [pcoSelect, feSelect, splSelect, quantiSelect, peSelect].forEach(el => {
+      el.addEventListener("change", recalculate);
+    });
+
+    function computeCurrentEvaluation() {
+      const usePe = usePeCheck.checked;
+      const peVal = usePe ? parseFloat(peSelect.value) : null;
+
+      let indivScore = 0;
+      let indivLevel = null;
+      let formulaStr = "";
+      let paramsSummary = "";
+
+      if (evalType === "qualitativa") {
+        const pco = parseFloat(pcoSelect.value);
+        const fe = parseFloat(feSelect.value);
+        const spl = parseFloat(splSelect.value);
+
+        indivScore = +(pco * fe * spl).toFixed(2);
+        indivLevel = classifyNroScore(indivScore);
+        formulaStr = `NRO Individual = PCO (${formatNum(pco)}) × FE (${formatNum(fe)}) × SPL (${formatNum(spl)}) = ${formatNum(indivScore)}`;
+        paramsSummary = `Qualitativa | PCO: ${formatNum(pco)} | FE: ${formatNum(fe)} | SPL: ${formatNum(spl)}`;
+      } else {
+        const selectedOption = quantiSelect.options[quantiSelect.selectedIndex];
+        const levelId = selectedOption.value;
+        const refScore = parseFloat(selectedOption.dataset.ref);
+
+        indivScore = refScore;
+        indivLevel = getLevelById(levelId);
+        formulaStr = `Quantitativa (LT/NA): ${selectedOption.text.split("→")[0].trim()}`;
+        paramsSummary = `Quantitativa | ${selectedOption.text.split("→")[0].trim()}${quantiObs.value.trim() ? " (" + quantiObs.value.trim() + ")" : ""}`;
+      }
+
+      let gerencialScore = null;
+      let gerencialLevel = null;
+
+      if (usePe) {
+        gerencialScore = +(indivScore * peVal).toFixed(2);
+        gerencialLevel = classifyNroScore(gerencialScore);
+        formulaStr += `  |  NRO Gerencial = ${formatNum(indivScore)} × PE (${formatNum(peVal)}) = ${formatNum(gerencialScore)}`;
+        paramsSummary += ` | PE: ${formatNum(peVal)}`;
+      }
+
+      const isCriticalIndividual = indivLevel.id === "muito-alto" || indivLevel.id === "inaceitavel";
+
+      return {
+        evalType,
+        usePe,
+        peVal,
+        indivScore,
+        indivLevel,
+        gerencialScore,
+        gerencialLevel,
+        formulaStr,
+        paramsSummary,
+        isCriticalIndividual
+      };
+    }
+
+    function recalculate() {
+      const res = computeCurrentEvaluation();
+
+      formulaDisplay.textContent = res.formulaStr;
+
+      // Individual
+      indivScoreValue.textContent = evalType === "qualitativa"
+        ? formatNum(res.indivScore)
+        : `Ref. ${formatNum(res.indivScore)}`;
+      indivRiskBadge.textContent = res.indivLevel.label;
+      indivRiskBadge.className = `risk-pill ${res.indivLevel.cssClass}`;
+
+      // Gerencial (se PE estiver ativo)
+      if (res.usePe) {
+        scoreCardsContainer.classList.add("dual");
+        gerencialScoreBox.classList.remove("hidden");
+        gerencialScoreValue.textContent = formatNum(res.gerencialScore);
+        gerencialRiskBadge.textContent = res.gerencialLevel.label;
+        gerencialRiskBadge.className = `risk-pill ${res.gerencialLevel.cssClass}`;
+      } else {
+        scoreCardsContainer.classList.remove("dual");
+        gerencialScoreBox.classList.add("hidden");
+      }
+
+      // Regra de destaque crítico (Muito Alto ou Inaceitável no individual)
+      criticalAlertBox.classList.toggle("visible", res.isCriticalIndividual);
+
+      // Texto de orientação (prioriza o nível individual se crítico, senão o gerencial quando ativo)
+      const activeLevelForGuidance = (res.usePe && !res.isCriticalIndividual)
+        ? res.gerencialLevel
+        : res.indivLevel;
+
+      guidanceText.innerHTML = `<strong>Diretriz de Ação (${activeLevelForGuidance.label}):</strong> ${activeLevelForGuidance.description}`;
+    }
+
+    // =========================================================================
+    // COPIAR RESUMO TÉCNICO
+    // =========================================================================
+    document.getElementById("btnCopySummary").addEventListener("click", () => {
+      const res = computeCurrentEvaluation();
+      const lines = [
+        "AVALIAÇÃO DE RISCO OCUPACIONAL — MÉTODO NRO (Thiago Moreno)",
+        `Técnica: ${res.evalType === "qualitativa" ? "Qualitativa" : "Quantitativa"}`,
+        `Parâmetros: ${res.paramsSummary}`,
+        `NRO Individual (sem PE): ${formatNum(res.indivScore)} — Classificação: ${res.indivLevel.label}`
+      ];
+
+      if (res.usePe) {
+        lines.push(`NRO Gerencial (com PE): ${formatNum(res.gerencialScore)} — Classificação: ${res.gerencialLevel.label}`);
+      }
+      if (res.isCriticalIndividual) {
+        lines.push("ALERTA CRÍTICO: Risco Individual Muito Alto ou Inaceitável — prioridade máxima independentemente da População Exposta.");
+      }
+      lines.push(`Diretriz: ${res.indivLevel.description}`);
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        const btn = document.getElementById("btnCopySummary");
+        const orig = btn.textContent;
+        btn.textContent = "Resumo copiado!";
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      });
+    });
+
+    // =========================================================================
+    // GESTÃO DO INVENTÁRIO DE RISCOS (NR-01)
+    // =========================================================================
+    function loadInventory() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) inventory = JSON.parse(saved);
+      } catch (e) {
+        inventory = [];
+      }
+      renderInventory();
+    }
+
+    function saveInventory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+      renderInventory();
+    }
+
+    btnAddInventory.addEventListener("click", () => {
+      const setor = document.getElementById("fSetor").value.trim();
+      const cargo = document.getElementById("fCargo").value.trim();
+      const atividade = document.getElementById("fAtividade").value.trim();
+      const perigo = document.getElementById("fPerigo").value.trim();
+
+      if (!setor || !cargo || !perigo) {
+        alert("Para registrar no Inventário de Riscos (NR-01), preencha ao menos: Setor/Ambiente, Cargo/GSE e Perigo/Fator de Risco.");
+        return;
+      }
+
+      const evalResult = computeCurrentEvaluation();
+
+      const item = {
+        id: Date.now(),
+        setor,
+        cargo,
+        atividade: atividade || "Não especificada",
+        agenteTipo: document.getElementById("fAgenteTipo").value,
+        perigo,
+        fonte: document.getElementById("fFonte").value.trim() || "—",
+        lesoes: document.getElementById("fLesoes").value.trim() || "—",
+        controlesExistentes: document.getElementById("fControlesExistentes").value.trim() || "Nenhum informado",
+        evalType: evalResult.evalType === "qualitativa" ? "Qualitativa" : "Quantitativa",
+        paramsSummary: evalResult.paramsSummary,
+        indivScore: evalResult.indivScore,
+        indivLabel: evalResult.indivLevel.label,
+        indivCss: evalResult.indivLevel.cssClass,
+        usePe: evalResult.usePe,
+        gerencialScore: evalResult.gerencialScore,
+        gerencialLabel: evalResult.gerencialLevel ? evalResult.gerencialLevel.label : "—",
+        gerencialCss: evalResult.gerencialLevel ? evalResult.gerencialLevel.cssClass : "",
+        isCritical: evalResult.isCriticalIndividual,
+        medidasPropostas: document.getElementById("fMedidasPropostas").value.trim() || "Manter controles existentes / avaliar melhorias",
+        responsavel: document.getElementById("fResponsavel").value.trim() || "—",
+        prazo: document.getElementById("fPrazo").value || "—",
+        status: document.getElementById("fStatus").value,
+        acompanhamento: document.getElementById("fAcompanhamento").value.trim() || "—"
+      };
+
+      inventory.push(item);
+      saveInventory();
+
+      // Limpa campos específicos do risco mantendo Setor e Cargo para facilitar múltiplos riscos no mesmo GSE
+      ["fPerigo", "fFonte", "fLesoes", "fControlesExistentes", "fMedidasPropostas", "quantiObs"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    });
+
+    function removeInventoryItem(id) {
+      inventory = inventory.filter(item => item.id !== id);
+      saveInventory();
+    }
+
+    document.getElementById("btnClearInventory").addEventListener("click", () => {
+      if (inventory.length === 0) return;
+      if (confirm("Deseja realmente apagar todos os registros do inventário atual?")) {
+        inventory = [];
+        saveInventory();
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderInventory() {
+      const tbody = document.getElementById("inventoryTbody");
+      const emptyState = document.getElementById("inventoryEmpty");
+      const tableWrapper = document.getElementById("inventoryTableWrapper");
+      const countBadge = document.getElementById("inventoryCountBadge");
+
+      countBadge.textContent = `${inventory.length} ${inventory.length === 1 ? "risco registrado" : "riscos registrados"}`;
+
+      if (inventory.length === 0) {
+        emptyState.classList.remove("hidden");
+        tableWrapper.classList.add("hidden");
+        tbody.innerHTML = "";
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      tableWrapper.classList.remove("hidden");
+
+      tbody.innerHTML = inventory.map((item, idx) => `
+        <tr class="${item.isCritical ? "critical-row" : ""}">
+          <td><strong>${idx + 1}</strong></td>
+          <td>
+            <strong>${escapeHtml(item.setor)}</strong><br />
+            <span class="hint">Cargo/GSE: ${escapeHtml(item.cargo)}</span>
+          </td>
+          <td>
+            <span class="section-tag">${escapeHtml(item.agenteTipo)}</span>
+            <strong>${escapeHtml(item.perigo)}</strong><br />
+            <span class="hint"><strong>Atividade:</strong> ${escapeHtml(item.atividade)}</span><br />
+            <span class="hint"><strong>Fonte:</strong> ${escapeHtml(item.fonte)}</span>
+          </td>
+          <td>
+            <strong>Agravos:</strong> ${escapeHtml(item.lesoes)}<br />
+            <span class="hint"><strong>Controles atuais:</strong> ${escapeHtml(item.controlesExistentes)}</span>
+          </td>
+          <td>
+            <strong>${escapeHtml(item.evalType)}</strong><br />
+            <span class="hint">${escapeHtml(item.paramsSummary)}</span>
+          </td>
+          <td>
+            <strong>${formatNum(item.indivScore)}</strong><br />
+            <span class="risk-pill ${item.indivCss}">${escapeHtml(item.indivLabel)}</span>
+            ${item.isCritical ? '<div style="color:#b91c1c;font-size:0.75rem;font-weight:700;margin-top:4px;">⚠ Destaque Crítico</div>' : ""}
+          </td>
+          <td>
+            ${item.usePe
+              ? `<strong>${formatNum(item.gerencialScore)}</strong><br /><span class="risk-pill ${item.gerencialCss}">${escapeHtml(item.gerencialLabel)}</span>`
+              : `<span class="hint">Não aplicado</span>`
+            }
+          </td>
+          <td>
+            <strong>Ação:</strong> ${escapeHtml(item.medidasPropostas)}<br />
+            <span class="hint"><strong>Resp.:</strong> ${escapeHtml(item.responsavel)} | <strong>Prazo:</strong> ${escapeHtml(item.prazo)}</span><br />
+            <span class="hint"><strong>Status:</strong> ${escapeHtml(item.status)} (${escapeHtml(item.acompanhamento)})</span>
+          </td>
+          <td class="no-print">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeInventoryItem(${item.id})">Excluir</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================================
+    // EXPORTAÇÃO CSV E JSON
+    // =========================================================================
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      if (inventory.length === 0) {
+        alert("Adicione ao menos um risco ao inventário antes de exportar.");
+        return;
+      }
+
+      const headers = [
+        "Item", "Setor", "Cargo_GSE", "Atividade", "Grupo_Risco", "Perigo_Fator_Risco",
+        "Fonte_Circunstancia", "Possiveis_Lesoes_Agravos", "Controles_Existentes",
+        "Tecnica_Avaliacao", "Parametros_NRO", "NRO_Individual", "Classificacao_Individual",
+        "Destaque_Critico", "NRO_Gerencial_PE", "Classificacao_Gerencial",
+        "Medidas_Propostas", "Responsavel", "Prazo", "Status", "Acompanhamento"
+      ];
+
+      const rows = inventory.map((item, i) => [
+        i + 1,
+        item.setor,
+        item.cargo,
+        item.atividade,
+        item.agenteTipo,
+        item.perigo,
+        item.fonte,
+        item.lesoes,
+        item.controlesExistentes,
+        item.evalType,
+        item.paramsSummary,
+        formatNum(item.indivScore),
+        item.indivLabel,
+        item.isCritical ? "SIM" : "NAO",
+        item.usePe ? formatNum(item.gerencialScore) : "N/A",
+        item.usePe ? item.gerencialLabel : "N/A",
+        item.medidasPropostas,
+        item.responsavel,
+        item.prazo,
+        item.status,
+        item.acompanhamento
+      ]);
+
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(";"))
+        .join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inventario_riscos_metodo_nro_thiago_moreno.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      if (inventory.length === 0) {
+        alert("Adicione ao menos um risco ao inventário antes de exportar.");
+        return;
+      }
+      const payload = {
+        metodo: "Método NRO — Nível de Risco Ocupacional",
+        autor: "Thiago Moreno (linkedin.com/in/thiagomoreno)",
+        dataExportacao: new Date().toISOString(),
+        inventario: inventory
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inventario_riscos_metodo_nro.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Inicialização
+    recalculate();
+    loadInventory();
+  </script>
+</body>
+</html>
